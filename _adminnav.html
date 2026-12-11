@@ -1,0 +1,5 @@
+<nav class="subnav" aria-label="Admin sections">
+  <a href="{{ url_for('admin') }}" class="{{ 'active' if request.endpoint == 'admin' }}">Dashboard</a>
+  <a href="{{ url_for('admin_ballot') }}" class="{{ 'active' if request.endpoint == 'admin_ballot' }}">Positions and candidates</a>
+  <a href="{{ url_for('admin_students') }}" class="{{ 'active' if request.endpoint == 'admin_students' }}">Students</a>
+</nav>

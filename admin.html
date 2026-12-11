@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<h2>Admin dashboard</h2>
+{% include "_adminnav.html" %}
+<div class="stats">
+  <div class="stat"><b>{{ t.voted }}</b><span>Voted</span></div>
+  <div class="stat"><b>{{ t.registered }}</b><span>Registered</span></div>
+  <div class="stat"><b>{{ t.roster }}</b><span>On roster</span></div>
+  <div class="stat"><b>{{ n_positions }}</b><span>Positions</span></div>
+  <div class="stat"><b>{{ n_candidates }}</b><span>Candidates</span></div>
+</div>
+
+<h3>Turnout: {{ pct }}% <span class="muted">of registered students</span></h3>
+<div class="track"><div class="fill" style="width:{{ pct }}%"></div></div>
+
+<h3>Election <span class="badge {{ 'win' if election.open else 'tie' }}">{{ 'Open' if election.open else 'Closed' }}</span></h3>
+<form method="post" action="{{ url_for('election_settings') }}" class="inline">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label class="field">Closing text (shown on Home)<input name="closes_at" value="{{ election.closes_at }}" maxlength="80"></label>
+  <button class="btn secondary" name="action" value="save">Save text</button>
+  <button class="btn {{ 'danger' if election.open }}" name="action" value="{{ 'close' if election.open else 'open' }}">{{ 'Close voting' if election.open else 'Reopen voting' }}</button>
+</form>
+<p class="muted">Students see results only when voting is closed. You can always see them here.</p>
+
+{% if teams %}
+<h3>Teams</h3>
+<div class="stats">{% for tm in teams %}<div class="stat"><b>{{ tm.seats }}</b><span>{{ tm.name }}: seats leading or won ({{ tm.votes }} votes)</span></div>{% endfor %}</div>
+{% endif %}
+
+<h3>Live standings <span class="muted">(admin only)</span></h3>
+{% for p in data %}
+<div class="card" style="margin-bottom:12px">
+  <strong>{{ p.name }}</strong>
+  {% for name, n, share, status, team in p.rows %}
+  <div class="bar-top"><span>{{ name }}{% if team %} <span class="badge team">{{ team }}</span>{% endif %}{% if status == 'winner' %} <span class="badge win">{{ 'Leading' if election.open else 'Winner' }}</span>{% elif status == 'tie' %} <span class="badge tie">Tie</span>{% endif %}</span><span>{{ n }}</span></div>
+  {% endfor %}
+</div>
+{% else %}<p class="muted">No positions yet.</p>{% endfor %}
+
+<h3>Export and backup</h3>
+<div class="actions">
+  <a class="btn small secondary" href="{{ url_for('export_results') }}">Results (CSV)</a>
+  <a class="btn small secondary" href="{{ url_for('export_roster') }}">Student list (CSV)</a>
+  <a class="btn small secondary" href="{{ url_for('backup') }}">Database backup</a>
+  <a class="btn small secondary" href="{{ url_for('results') }}">Printable results</a>
+</div>
+<p class="muted">The backup file contains password hashes. Keep it private.</p>
+
+<h3>Recent activity</h3>
+<div class="table-wrap"><table>
+  <tr><th>Time</th><th>Who</th><th>What</th></tr>
+  {% for r in log_rows %}<tr><td>{{ r.ts }}</td><td>{{ r.actor }}</td><td>{{ r.action }}</td></tr>
+  {% else %}<tr><td colspan="3" class="muted">Nothing yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

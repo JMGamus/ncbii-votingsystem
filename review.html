@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="step">Step 3 of 3</p>
+<h2>Review your votes</h2>
+<ul class="summary">{% for pos, name in picked %}<li><span>{{ pos }}</span><strong>{{ name }}</strong></li>{% endfor %}</ul>
+<div class="warn">You can't change your vote after submitting.</div>
+<div class="actions">
+  <a class="btn secondary" href="{{ url_for('ballot') }}">Edit my votes</a>
+  <form method="post" action="{{ url_for('submit') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn" type="submit">Submit vote</button></form>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Candidates</h2>
+{% for p in positions %}
+<h3 style="margin-top:24px">{{ p.name }}</h3>
+<div class="grid">
+  {% for c in p.candidates %}
+  <div class="card"><div class="avatar">{{ c.name[0] }}</div><strong>{{ c.name }}</strong>{% if c.team %} <span class="badge team">{{ c.team }}</span>{% endif %}<p class="muted">{{ c.platform }}</p></div>
+  {% else %}<p class="muted">No candidates yet.</p>{% endfor %}
+</div>
+{% endfor %}
+<p style="margin-top:28px"><a class="btn" href="{{ url_for('ballot') }}">Vote now</a></p>
+{% endblock %}

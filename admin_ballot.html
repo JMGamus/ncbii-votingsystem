@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Positions and candidates{% endblock %}
+{% block content %}
+<h2>Admin dashboard</h2>
+{% include "_adminnav.html" %}
+{% if locked %}<div class="warn"><b>Locked:</b> voting has started, so positions and candidates can't be changed.</div>{% endif %}
+
+<h3>Positions</h3>
+<p class="muted">Picks = how many candidates each voter must choose, and how many winners.</p>
+{% for p in positions %}
+<form method="post" action="{{ url_for('update_position', pid=p.id) }}" class="inline">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input name="name" value="{{ p.name }}" maxlength="60" required aria-label="Position name" style="flex:2 1 160px">
+  <input name="max_picks" type="number" min="1" max="20" value="{{ p.max_picks }}" required aria-label="Picks" style="width:4.5rem">
+  <span class="muted">{{ p.candidates|length }} candidate{{ '' if p.candidates|length == 1 else 's' }}</span>
+  <button class="btn small secondary" {{ 'disabled' if locked }}>Save</button>
+  <button class="btn small danger" formaction="{{ url_for('delete_position', pid=p.id) }}" {{ 'disabled' if locked }}>Delete</button>
+</form>
+{% endfor %}
+<form method="post" action="{{ url_for('add_position') }}" class="inline">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label class="field">New position<input name="name" maxlength="60" required></label>
+  <label class="field">Picks<input name="max_picks" type="number" min="1" max="20" value="1" required style="width:5rem"></label>
+  <button class="btn small" {{ 'disabled' if locked }}>Add position</button>
+</form>
+
+<h3 style="margin-top:28px">Candidates</h3>
+{% for p in positions %}
+<p style="margin:16px 0 6px"><strong>{{ p.name }}</strong></p>
+{% for c in p.candidates %}
+<form method="post" action="{{ url_for('update_candidate', cid=c.id) }}" class="inline">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input name="name" value="{{ c.name }}" maxlength="60" required aria-label="Candidate name" style="flex:1 1 130px">
+  <input name="team" value="{{ c.team }}" maxlength="30" placeholder="Team" aria-label="Team" style="flex:1 1 90px">
+  <input name="platform" value="{{ c.platform }}" maxlength="200" placeholder="Platform" aria-label="Platform" style="flex:2 1 160px">
+  <button class="btn small secondary" {{ 'disabled' if locked }}>Save</button>
+  <button class="btn small danger" formaction="{{ url_for('delete_candidate', cid=c.id) }}">Delete</button>
+</form>
+{% else %}<p class="muted">No candidates yet.</p>{% endfor %}
+{% endfor %}
+<form method="post" action="{{ url_for('add_candidate') }}" class="inline" style="margin-top:16px">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label class="field">Position<select name="position_id">{% for p in positions %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+  <label class="field">Name<input name="name" maxlength="60" required></label>
+  <label class="field">Team (optional)<input name="team" maxlength="30" placeholder="e.g. Team Maroon"></label>
+  <label class="field">Platform<input name="platform" maxlength="200"></label>
+  <button class="btn small" {{ 'disabled' if locked }}>Add candidate</button>
+</form>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero" style="margin-top:0">
+  <span class="chip">{% if election.open %}Voting closes: {{ election.closes_at }}{% else %}Voting is closed{% endif %}</span>
+  <h1>Student council election 2026</h1>
+  <p>Your vote. Your voice.</p>
+  <a class="btn" href="{{ url_for('ballot') }}">Vote now</a>
+</div>
+<h2 class="section-title" id="how">How to vote</h2>
+<div class="grid">
+  <div class="card"><span class="step-num">1</span><h3>Register once</h3><p class="muted">Use your student ID and the code from the election committee.</p></div>
+  <div class="card"><span class="step-num">2</span><h3>Choose</h3><p class="muted">Log in and pick one candidate per position.</p></div>
+  <div class="card"><span class="step-num">3</span><h3>Confirm</h3><p class="muted">Review your choices, then submit. You can vote only once.</p></div>
+</div>
+<h2 class="section-title">Candidates</h2>
+<div class="people">
+  {% for c in people %}<div class="person"><div class="avatar">{{ c.name[0] }}</div>{{ c.name }}</div>{% endfor %}
+  <a href="{{ url_for('candidates') }}">See all candidates</a>
+</div>
+{% endblock %}

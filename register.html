@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="box">
+  <h2>Register</h2>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="field">Student ID<input name="student_id" required autocomplete="username"></label>
+    <label class="field">Registration code (from the election committee)<input name="code" required autocomplete="off"></label>
+    <label class="field">Password (8 or more characters)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+    <label class="field">Confirm password<input name="confirm" type="password" minlength="8" required autocomplete="new-password"></label>
+    <button class="btn" type="submit">Create account</button>
+  </form>
+  <p class="help">Only students on the official list can register.</p>
+</div>
+{% endblock %}

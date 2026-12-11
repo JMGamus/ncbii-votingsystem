@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="box">
+  <h2>Log in to vote</h2>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="field">Student ID<input name="student_id" required autocomplete="username"></label>
+    <label class="field">Password<input name="password" type="password" required autocomplete="current-password"></label>
+    <button class="btn" type="submit">Log in</button>
+  </form>
+  <p class="help">First time? <a href="{{ url_for('register') }}">Register with your registration code</a>.</p>
+  <p class="help">Forgot your password? Contact the election committee.</p>
+</div>
+{% endblock %}

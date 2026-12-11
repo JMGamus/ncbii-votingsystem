@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Results</h2>
+{% if not show %}
+<div class="warn">Results will be published after voting closes.</div>
+{% else %}
+<p class="muted">{{ t.voted }} of {{ t.registered }} registered students voted.{% if election.open %} Voting is still open (admin view).{% endif %}
+  <button class="btn small secondary no-print" type="button" onclick="window.print()">Print</button></p>
+{% if teams %}
+<div class="stats">{% for tm in teams %}<div class="stat"><b>{{ tm.seats }}</b><span>{{ tm.name }}: seats won ({{ tm.votes }} votes)</span></div>{% endfor %}</div>
+{% endif %}
+{% for p in data %}
+<h3 style="margin-top:24px">{{ p.name }} <span class="muted">({{ p.seats }} winner{{ '' if p.seats == 1 else 's' }})</span></h3>
+{% if p.tie %}<div class="warn">Tie for the last spot. The election committee must decide.</div>{% endif %}
+{% for name, n, pct, status, team in p.rows %}
+<div class="bar-row"><div class="bar-top"><span>{{ name }}{% if team %} <span class="badge team">{{ team }}</span>{% endif %}{% if status == 'winner' %} <span class="badge win">Winner</span>{% elif status == 'tie' %} <span class="badge tie">Tie</span>{% endif %}</span><span>{{ n }} vote{{ '' if n == 1 else 's' }} ({{ pct }}% of voters)</span></div>
+<div class="track"><div class="fill {{ 'win' if status == 'winner' }}" style="width:{{ pct }}%"></div></div></div>
+{% endfor %}
+{% endfor %}
+{% endif %}
+{% endblock %}

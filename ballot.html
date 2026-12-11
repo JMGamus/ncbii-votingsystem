@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="step">Step 2 of 3</p>
+<h2>Cast your vote</h2>
+<p class="muted">Vote in every position. Choose exactly the number shown.</p>
+<form method="post" action="{{ url_for('review') }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% for p in positions %}{% if p.need %}
+  <fieldset data-need="{{ p.need }}">
+    <legend>{{ p.name }}</legend>
+    <p class="muted">Choose exactly {{ p.need }}. <b class="count"></b></p>
+    <div class="choices">
+      {% for c in p.candidates %}
+      <label class="choice{{ ' multi' if p.need > 1 }}"><input type="{{ 'checkbox' if p.need > 1 else 'radio' }}" name="pos{{ p.id }}" value="{{ c.id }}" {{ 'checked' if c.id in chosen.get(p.id|string, []) }}><span><b>{{ c.name }}</b>{% if c.team %} <em class="badge team">{{ c.team }}</em>{% endif %}<small>{{ c.platform }}</small></span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {% endif %}{% endfor %}
+  <div class="progress-bar">
+    <span id="progress" class="muted"></span>
+    <button class="btn" id="go" type="submit">Review my votes</button>
+  </div>
+</form>
+<script>
+var sets = document.querySelectorAll("fieldset[data-need]"), go = document.getElementById("go"), prog = document.getElementById("progress");
+function update() {
+  var done = 0;
+  sets.forEach(function (fs) {
+    var need = +fs.dataset.need, n = fs.querySelectorAll("input:checked").length;
+    if (n === need) done++;
+    fs.querySelector(".count").textContent = n + " of " + need + " chosen";
+    if (need > 1) fs.querySelectorAll("input[type=checkbox]").forEach(function (b) { b.disabled = n >= need && !b.checked; });
+  });
+  prog.textContent = done + " of " + sets.length + " positions complete";
+  go.disabled = done < sets.length;
+}
+document.querySelectorAll("fieldset[data-need] input").forEach(function (i) { i.addEventListener("change", update); });
+update();
+</script>
+{% endblock %}
